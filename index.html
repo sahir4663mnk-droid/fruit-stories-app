@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frutas Que Hablan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8ed;color:#29251f;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#ff7043,#ffb300);color:white;padding:25px 16px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin-bottom:0}
+nav{display:flex;justify-content:center;gap:10px;padding:14px;flex-wrap:wrap}
+button{border:0;border-radius:22px;padding:11px 17px;background:#ff7043;color:white;font-weight:bold;cursor:pointer}
+button.active{background:#333}
+.container{max-width:850px;margin:auto;padding:15px}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+h2{color:#e65b32}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #0001;padding-bottom:14px}
+.emoji{background:#ffe6bd;text-align:center;font-size:65px;padding:25px}
+.card h3,.card p{padding:0 14px}
+.card p{color:#666;font-size:14px}
+video,iframe{width:100%;aspect-ratio:16/9;border:0;background:#222}
+.form{background:white;padding:18px;border-radius:15px;margin:20px 0}
+footer{text-align:center;padding:25px;background:#29251f;color:white;margin-top:30px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🍓 Frutas Que Hablan 🍍</h1>
+<p>¡Historias divertidas de frutas y verduras!</p>
+</header>
+
+<nav>
+<button class="active" onclick="filterVideos('all',this)">Todas</button>
+<button onclick="filterVideos('frutas',this)">🍎 Frutas</button>
+<button onclick="filterVideos('verduras',this)">🥕 Verduras</button>
+<button onclick="filterVideos('historias',this)">❤️ Historias</button>
+</nav>
+
+<div class="container">
+<h2>🎬 Explora nuestras historias</h2>
+
+<input id="search" placeholder="Buscar historias..." oninput="renderVideos()">
+
+<div class="grid" id="videoGrid"></div>
+
+<div class="form">
+<h2>➕ Agregar nuevo video</h2>
+<input id="title" placeholder="Nombre del video">
+<select id="category">
+<option value="frutas">Frutas</option>
+<option value="verduras">Verduras</option>
+<option value="historias">Historias</option>
+</select>
+<input id="url" placeholder="Pega aquí el enlace del video">
+<button onclick="addVideo()">Agregar video</button>
+<p style="font-size:12px;color:#777">Usa un enlace público de YouTube o un enlace directo a un archivo MP4.</p>
+</div>
+</div>
+
+<footer>
+<h3>🍉 Frutas Que Hablan</h3>
+<p>¡Diversión, creatividad y muchas historias!</p>
+<p>© 2026 Frutas Que Hablan</p>
+</footer>
+
+<script>
+let videos = JSON.parse(localStorage.getItem("fruitVideos") || "[]");
+let currentFilter = "all";
+
+function renderVideos(){
+ const grid=document.getElementById("videoGrid");
+ const search=document.getElementById("search").value.toLowerCase();
+ grid.innerHTML="";
+
+ const all=[
+ ...videos
+ ];
+
+ const filtered=all.filter(v=>
+ (currentFilter==="all" || v.category===currentFilter) &&
+ v.title.toLowerCase().includes(search)
+ );
+
+ if(filtered.length===0){
+ grid.innerHTML="<p>No hay videos todavía. ¡Agrega tu primer video!</p>";
+ return;
+ }
+
+ filtered.forEach(v=>{
+ const card=document.createElement("div");
+ card.className="card";
+
+ let media="";
+ const yt=v.url.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+
+ if(yt){
+ media='<iframe src="https://www.youtube.com/embed/'+yt[1]+'" allowfullscreen></iframe>';
+ }else{
+ media='<video controls playsinline src="'+escapeAttr(v.url)+'"></video>';
+ }
+
+ card.innerHTML=media+
+ '<h3></h3><p></p>';
+ card.querySelector("h3").textContent=v.title;
+ card.querySelector("p").textContent="🍓 "+v.category;
+ grid.appendChild(card);
+ });
+}
+
+function escapeAttr(s){
+ return s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+}
+
+function addVideo(){
+ const title=document.getElementById("title").value.trim();
+ const category=document.getElementById("category").value;
+ const url=document.getElementById("url").value.trim();
+
+ if(!title || !url){
+ alert("Escribe el nombre y el enlace del video.");
+ return;
+ }
+
+ if(!/^https?:\/\//i.test(url)){
+ alert("Introduce un enlace válido que empiece con https://");
+ return;
+ }
+
+ videos.push({title,category,url});
+ localStorage.setItem("fruitVideos",JSON.stringify(videos));
+
+ document.getElementById("title").value="";
+ document.getElementById("url").value="";
+ currentFilter="all";
+ document.getElementById("search").value="";
+ renderVideos();
+ alert("¡Video agregado!");
+}
+
+function filterVideos(category,button){
+ currentFilter=category;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderVideos();
+}
+
+renderVideos();
+</script>
+</body>
+</html>
